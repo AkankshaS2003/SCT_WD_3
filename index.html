@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tic Tac Toe with Scoreboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #0f172a;
+            color: #fff;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .mode {
+            margin-bottom: 10px;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #22c55e;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .scoreboard {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            background: #1e293b;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .cell {
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        .cell:hover {
+            background: #334155;
+        }
+
+        .status {
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Tic Tac Toe</h1>
+
+    <div class="mode">
+        <button onclick="setMode('pvp')">Player vs Player</button>
+        <button onclick="setMode('cpu')">Player vs Computer</button>
+    </div>
+
+    <!-- SCOREBOARD -->
+    <div class="scoreboard">
+        <div>❌ X Wins: <span id="xScore">0</span></div>
+        <div>⭕ O Wins: <span id="oScore">0</span></div>
+        <div>🤝 Draws: <span id="drawScore">0</span></div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="status" id="status"></div>
+
+    <button onclick="resetGame()">Reset Board</button>
+
+    <script>
+        const board = document.getElementById("board");
+        const statusText = document.getElementById("status");
+
+        let gameMode = "pvp";
+        let currentPlayer = "X";
+        let gameActive = true;
+        let gameState = ["", "", "", "", "", "", "", "", ""];
+
+        let xScore = 0;
+        let oScore = 0;
+        let drawScore = 0;
+
+        const winningConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function setMode(mode) {
+            gameMode = mode;
+            resetGame();
+        }
+
+        function createBoard() {
+            board.innerHTML = "";
+            gameState.forEach((_, index) => {
+                const cell = document.createElement("div");
+                cell.classList.add("cell");
+                cell.addEventListener("click", () => handleCellClick(index));
+                board.appendChild(cell);
+            });
+        }
+
+        function handleCellClick(index) {
+            if (!gameActive || gameState[index] !== "") return;
+
+            gameState[index] = currentPlayer;
+            updateBoard();
+
+            if (checkWinner()) return;
+
+            currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+            if (gameMode === "cpu" && currentPlayer === "O") {
+                setTimeout(computerMove, 400);
+            }
+        }
+
+        function computerMove() {
+            let emptyCells = gameState
+                .map((val, idx) => val === "" ? idx : null)
+                .filter(val => val !== null);
+
+            let move = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            gameState[move] = "O";
+            updateBoard();
+            checkWinner();
+            currentPlayer = "X";
+        }
+
+        function updateBoard() {
+            document.querySelectorAll(".cell").forEach((cell, index) => {
+                cell.textContent = gameState[index];
+            });
+        }
+
+        function checkWinner() {
+            for (let condition of winningConditions) {
+                const [a, b, c] = condition;
+                if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                    gameActive = false;
+                    statusText.textContent = `🎉 Player ${gameState[a]} Wins!`;
+                    updateScore(gameState[a]);
+                    return true;
+                }
+            }
+
+            if (!gameState.includes("")) {
+                gameActive = false;
+                statusText.textContent = "🤝 It's a Draw!";
+                drawScore++;
+                document.getElementById("drawScore").textContent = drawScore;
+                return true;
+            }
+            return false;
+        }
+
+        function updateScore(winner) {
+            if (winner === "X") {
+                xScore++;
+                document.getElementById("xScore").textContent = xScore;
+            } else {
+                oScore++;
+                document.getElementById("oScore").textContent = oScore;
+            }
+        }
+
+        function resetGame() {
+            gameState = ["", "", "", "", "", "", "", "", ""];
+            currentPlayer = "X";
+            gameActive = true;
+            statusText.textContent = "";
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+
+</body>
+
+</html>
